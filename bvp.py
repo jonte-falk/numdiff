@@ -1,4 +1,5 @@
 import numpy as np
+import scipy.linalg
 
 
 class BC(object):
@@ -112,6 +113,16 @@ def FDMSturmLiouville(L, BCleft, BCright, N = 100, q = None):
         A = A - np.diag(q(grid))
 
     return dx, grid, A, BCcorr
+
+def calc_eigenstates(A):
+    E, V = scipy.linalg.eig(A)
+    ind = np.argsort(np.abs(E))
+    E = E[ind]
+    V = V[:,ind]
+
+    return E, V
+
+
 
     
 

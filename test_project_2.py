@@ -2,7 +2,7 @@ import scipy as sp
 import numpy as np
 import scipy.linalg
 import matplotlib.pyplot as plt
-from bvp import FDMd2dx2, FDMSturmLiouville, Dirichlet, Neumann
+from bvp import FDMd2dx2, FDMSturmLiouville, Dirichlet, Neumann, calc_eigenstates
 
 def y_exact(x):
     return np.sin(np.pi * x / 3)
@@ -12,6 +12,15 @@ def f(x):
 
 def q(x):
     return x
+
+def V_0(x):
+    return 0
+
+def V_1(x):
+    return 700 * (0.5 - np.abs(x - 0.5))
+
+def V_2(x):
+    return 800 * np.sin(np.pi * x)**2
 
 def test_bvp_solver():
     N = 100
@@ -129,7 +138,60 @@ def test_bvp_SL():
     plt.show()
 
 
+def test_schrödinger():
+    L = 1.0
+    N = 100
+    nbr_eigen = 8
+    
+    dx, grid, A, BCcorr = FDMSturmLiouville(
+        L,
+        Dirichlet(0),
+        Dirichlet(0),
+        N=N,
+        q=V_2
+    )
+
+    E, V = calc_eigenstates(A)
+    E = -E.real # Since lambda = -E (energy)
+
+    for k in range(nbr_eigen):
+        print(f'Eigenvalue {k + 1} is {E[k].real:.6f}')
+
+    xx = np.concatenate(([0.0], grid, [L]))
+    modes = []
+
+    # Plot 1: Wave functions psi(x)
+    plt.figure()
+    for k in range(nbr_eigen):
+        psi = V[:, k].real
+        psi = psi / np.sqrt(dx * np.sum(psi**2))
+        mode = np.concatenate(([0.0], psi, [0.0]))
+        modes.append(mode)
+        plt.plot(xx, (k + 10) * mode + E[k], label=rf'$E_{k+1}={E[k]:.2f}$')
+    plt.xlabel('x')
+    plt.ylabel(r'$\psi(x)$')
+    plt.title(f'Wave functions (N = {N})')
+    plt.legend()
+
+    # Plot 2: Probability densities |psi(x)|^2
+    plt.figure()
+    for k in range(nbr_eigen):
+        E_array = np.ones(len(xx)) * E[k]
+        plt.plot(xx, (k + 10) * modes[k]**2 + E[k], label=rf'$|\psi_{k+1}(x)|^2$')
+        plt.plot(xx, E_array, 'grey')
+
+    plt.plot(xx, V_2(xx), color='black', label=f'Potential V(x)')
+
+    plt.xlabel('x')
+    plt.ylabel(r'$|\psi(x)|^2$')
+    plt.title(f'Probability densities (N = {N})')
+    plt.legend()
+
+    plt.show()
+
+
 if __name__ == "__main__":
     #test_bvp_solver()
-    test_order_convergence()
+    #test_order_convergence()
     #test_bvp_SL()
+    test_schrödinger()
