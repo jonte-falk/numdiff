@@ -135,3 +135,49 @@ class RK34(Solver):
 
         return un + (self.h / 6) * (y1 + 2 * y2 + 2 * y3 + y4)
 
+
+class LaxWendroff(Solver):
+
+    def __init__(self, ivp, N):
+        super().__init__(ivp, N)
+        self.amu = ivp.a * self.h / ivp.dx
+
+    def step(self, tn, un):
+        return self.lax_wendroff_step(un, self.amu)
+
+    def lax_wendroff_step(self, U, amu):
+        U_minus = np.roll(U, 1)
+        U_plus = np.roll(U, -1)
+        return (amu/2)*(1+amu)*U_minus + (1-amu**2)*U - (amu/2)*(1-amu)*U_plus
+
+
+class ViscousBurgersSolver(Solver):
+
+    def __init__(self, ivp, N):
+        super().__init__(ivp, N)
+
+        Nx, self.dt, self.dx = ivp.N, self.h, ivp.dx
+
+        T = (np.diag(-2 * np.ones(Nx))
+             + np.diag(np.ones(Nx - 1), 1)
+             + np.diag(np.ones(Nx - 1), -1))
+        T[0, -1] = T[-1, 0] = 1
+        T /= self.dx**2
+
+        I = np.eye(Nx)
+        self.A = I - (ivp.d*self.dt/2)*T
+        self.B = I + (ivp.d*self.dt/2)*T
+
+    def step(self, tn, un):
+        C = self.LW(un, self.dt, self.dx)
+        return np.linalg.solve(self.A, self.B @ C)
+
+    def LW(self, U, dt, dx):
+        Um = np.roll(U, -1) # k-1
+        Up = np.roll(U, 1)  # k+1
+
+        D = (Up - Um) / (2 * dx)
+        D2 = (Up - 2*U + Um) / dx**2
+
+        return U - dt*U*D + (dt**2/2)*(2*U*D**2 + U**2*D2)
+

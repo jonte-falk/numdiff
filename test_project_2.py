@@ -20,7 +20,7 @@ def V_1(x):
     return 700 * (0.5 - np.abs(x - 0.5))
 
 def V_2(x):
-    return 800 * np.sin(np.pi * x)**2
+    return 200 * np.sin(np.pi * x)**2
 
 def test_bvp_solver():
     N = 100
@@ -193,5 +193,5 @@ def test_schrödinger():
 if __name__ == "__main__":
     #test_bvp_solver()
     #test_order_convergence()
-    #test_bvp_SL()
-    test_schrödinger()
+    test_bvp_SL()
+    #test_schrödinger()

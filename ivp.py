@@ -30,6 +30,7 @@ class LTE(IVP):
         return scipy.linalg.expm(t * self.A) @ self.y0
 
 class VanDerPol(IVP):
+
     def __init__(self, t0, T, y0, mu):
         super().__init__(t0, T, y0)
         self.mu = mu
@@ -37,3 +38,23 @@ class VanDerPol(IVP):
     def f(self, t, y):
         y1, y2 = y # y is a vector containing both state variables
         return np.array([y2, self.mu * (1 - y1**2) * y2 - y1])
+
+
+class AdvectionIVP(IVP):
+
+    def __init__(self, t0, T, g, a, N):
+        self.a = a
+        self.N = N
+        self.dx = 1 / N
+        self.x = np.arange(N) * self.dx
+        super().__init__(t0, T, g(self.x))
+
+
+class BurgersIVP(IVP):
+
+    def __init__(self, t0, T, g, d, N):
+        self.d = d
+        self.N = N 
+        self.dx = 1 / N
+        self.x = np.arange(N) * self.dx
+        super().__init__(t0, T, g(self.x))
