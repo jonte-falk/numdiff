@@ -38,7 +38,7 @@ def test_cfl_frac():
     ax.set_zlabel('u(t, x)')
     ax.set_title(f'Lax-Wendroff, a = {a}, N = {N}, M = {M}, '
                  rf'$a\Delta t/\Delta x$ = {solver.amu:.2f}')
-    ax.view_init(90, 180, 0)
+    ax.view_init(45, 90, 0)
 
     plt.show()
 
@@ -74,7 +74,7 @@ def test_cfl_one():
     ax.set_zlabel('u(t, x)')
     ax.set_title(f'Lax-Wendroff, a = {a}, N = {N}, M = {M}, '
                  rf'$a\Delta t/\Delta x$ = {solver.amu:.2f}')
-    ax.view_init(90, 180, 0)
+    ax.view_init(45, 90, 0)
 
     plt.show()
 
@@ -150,6 +150,6 @@ def test_55_diffusivities():
 if __name__ == "__main__":
     #test_cfl_frac()
     #test_cfl_one()
-    test_55()
+    #test_55()
     #test_55_topdown()
-    #test_55_diffusivities()
+    test_55_diffusivities()
